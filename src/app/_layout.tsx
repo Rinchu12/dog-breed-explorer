@@ -3,9 +3,11 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 
+import { ScreenHeader } from '@/components/layout/screen-header';
 import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/hooks/use-theme';
 import { useCatalogBootstrap } from '@/features/breeds/hooks/use-catalog-bootstrap';
 import { useThumbnailPrefetch } from '@/features/breeds/hooks/use-thumbnail-prefetch';
 import { queryClient, setupReactNativeQueryManagers } from '@/services/query/query-client';
@@ -34,17 +36,40 @@ function useNavigationTheme() {
 
 function AppNavigator() {
   useThumbnailPrefetch();
+  const theme = useTheme();
   return (
-    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-      <Stack.Screen name="index" options={{ title: 'Dog Breeds' }} />
+    <Stack
+      screenOptions={{
+        headerBackButtonDisplayMode: 'minimal',
+        // Explicit header colours: the native header doesn't reliably pick up a
+        // navigation-theme change after it is created, but it does follow option changes.
+        headerStyle: { backgroundColor: theme.background },
+        headerTintColor: theme.primary,
+        headerTitleStyle: { color: theme.text },
+        contentStyle: { backgroundColor: theme.background },
+      }}>
+      <Stack.Screen
+        name="index"
+        options={{
+          title: 'Dog Breeds',
+          // JS header: the filter sheet sits on top of this screen, and Android's native
+          // header ignores theme changes while its screen isn't the top one.
+          header: ({ options }) => <ScreenHeader title={options.title ?? ''} />,
+        }}
+      />
       <Stack.Screen name="breed/[id]" options={{ title: '' }} />
       <Stack.Screen
         name="filters"
         options={{
           title: 'Filters',
-          presentation: 'formSheet',
-          sheetAllowedDetents: [0.85, 1],
-          sheetGrabberVisible: true,
+          // Transparent modal: the screen draws its own backdrop and bottom card, so the
+          // card's shadow can follow the theme (native form sheets don't allow that).
+          presentation: 'transparentModal',
+          // The screen animates itself (backdrop fade + sheet slide), see useSheetTransition.
+          animation: 'none',
+          headerShown: false,
+          // Override the stack's opaque background so the list stays visible behind the backdrop.
+          contentStyle: { backgroundColor: 'transparent' },
         }}
       />
     </Stack>

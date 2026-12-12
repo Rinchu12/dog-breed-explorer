@@ -26,6 +26,10 @@ export const Colors = {
     infoBackground: '#E7EEFB',
     scaleEmpty: '#E0E1E6',
     imagePlaceholder: '#E8E8EC',
+    /** Dimmed layer behind modal sheets. */
+    backdrop: 'rgba(0, 0, 0, 0.4)',
+    /** Shadow cast by raised surfaces such as the filter sheet. */
+    shadow: 'rgba(0, 0, 0, 0.18)',
   },
   dark: {
     text: '#EDEEF0',
@@ -45,6 +49,9 @@ export const Colors = {
     infoBackground: '#14213A',
     scaleEmpty: '#2E3135',
     imagePlaceholder: '#212225',
+    backdrop: 'rgba(0, 0, 0, 0.6)',
+    // A black shadow is invisible on a dark backdrop, so dark mode uses a soft light glow.
+    shadow: 'rgba(160, 168, 182, 0.22)',
   },
 } as const;
 
@@ -118,6 +125,20 @@ export const Sizes = {
   heroMaxHeight: 360,
   /** Gallery height as a fraction of the window height. */
   galleryHeightRatio: 0.55,
+  /** Maximum filter sheet height as a fraction of the window height. */
+  sheetMaxHeightRatio: 0.92,
+} as const;
+
+/** Animation durations (ms). */
+export const Motion = {
+  /** Bottom sheet slide in / out. */
+  sheetMs: 250,
+} as const;
+
+/** Shadow geometry; the colour comes from the theme (`shadow`). */
+export const Shadows = {
+  /** Upward shadow for bottom sheets. */
+  sheet: { offsetX: 0, offsetY: -4, blurRadius: 16 },
 } as const;
 
 export const MaxContentWidth = 800;

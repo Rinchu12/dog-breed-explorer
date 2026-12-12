@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useFilterStore } from '@/store/filter-store';
 
-import { filterBreeds } from '../utils/filter-breeds';
+import { filterBreeds, type BreedFilters } from '../utils/filter-breeds';
 import { buildBreedListModel, type BreedListModel } from '../utils/list-items';
 import { useCatalogQuery } from './use-catalog-query';
 
@@ -24,4 +24,15 @@ export function useBreedListModel(): BreedListModel {
     const summaries = catalog.breedIds.map((id) => catalog.breedsById[id]);
     return buildBreedListModel(filterBreeds(summaries, debouncedQuery, filters), catalog.groupsById);
   }, [catalog, debouncedQuery, filters]);
+}
+
+/** How many breeds the given (possibly not yet applied) filters would show with the current search. */
+export function useFilteredBreedCount(filters: BreedFilters): number {
+  const { catalog } = useCatalogQuery();
+  const query = useFilterStore((s) => s.query);
+
+  return useMemo(() => {
+    const summaries = catalog.breedIds.map((id) => catalog.breedsById[id]);
+    return filterBreeds(summaries, query, filters).length;
+  }, [catalog, query, filters]);
 }

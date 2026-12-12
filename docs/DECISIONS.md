@@ -60,8 +60,12 @@ Server data and UI state have different lifecycles, so each has its own tool.
   reconnect/foreground refetching, stale-time policy, and cancellation via
   `signal`. Without it we would hand-write each of these.
 - **Client state → Zustand.** Two small stores:
-  - `filter-store`: search text and filters, shared by the list and the filter
-    sheet. Not persisted; it is transient UI state.
+  - `filter-store`: search text and the *applied* filters, shared by the list and
+    the filter modal. Not persisted; it is transient UI state. The modal edits a
+    local draft (`useFilterDraft`, form state in `useState`) and commits it with
+    `setFilters` only when "Show N breeds" is tapped. Cancel, tapping the backdrop
+    or Android back discard the draft. The button previews the draft's result
+    count.
   - `sync-progress-store`: "page 3 of 6" during a sync, which is not server data.
 
   Components subscribe through selectors, so they re-render only for their slice.
@@ -138,6 +142,25 @@ The pieces:
   soon as it arrives, so the user sees breeds after ~0.5 s instead of waiting for all
   six pages. On later syncs the list swaps once at the end, so rows don't jump while
   the user is reading.
+
+### Why not one big request, or load-more on scroll?
+
+**Observed:** `page[size]=300` returns all 283 breeds in a single response. The API
+accepts `search`, `q` and `filter[name]` parameters but ignores them: every one
+still returns all 283 breeds.
+
+- **Not one request.** Six pages of 48 are what the brief specifies. Each page is
+  also retried on its own: if one fails, the other five are still saved (partial
+  failure). A single ~1.8 MB response would either fully succeed or lose
+  everything, and it is more likely to hit the request timeout on a slow network.
+  It would also lose the progressive first load.
+- **Not infinite scroll ("load more on end reached").** The API can't search or
+  filter, so search, filters, group sections and result counts must run on the
+  device. They would be wrong until every page had been scrolled into view, and
+  offline mode would only cover the pages already seen. Fetching all pages in the
+  background costs about 7 small requests at most once every 6 hours. FlashList
+  already virtualizes rendering, so having all 283 rows in memory costs no
+  rendering time.
 
 ## 6. Offline-first and partial failures
 
