@@ -5,7 +5,6 @@ import { ThemedText } from '@/components/themed-text';
 import { BorderWidth, MinTouchTarget, Radius, Spacing } from '@/constants/theme';
 import type { ImageAttribution as Attribution } from '@/features/breeds/types';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 import { isSafeHttpUrl } from '@/utils/guards';
 
 /** "wikimedia_commons" → "Wikimedia Commons". */
@@ -27,7 +26,7 @@ function LinkButton({ label, url }: { label: string; url: string | null }) {
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityHint={t('detail.opensInBrowser')}
+      accessibilityHint="Opens in browser"
       onPress={() => openLink(url)}
       hitSlop={Spacing.two}
       style={styles.link}>
@@ -40,21 +39,21 @@ function LinkButton({ label, url }: { label: string; url: string | null }) {
 export function ImageAttribution({ attribution }: { attribution: Attribution }) {
   const theme = useTheme();
   return (
-    <View style={[styles.container, { borderColor: theme.border }]} accessibilityLabel={t('detail.attribution')}>
+    <View style={[styles.container, { borderColor: theme.border }]} accessibilityLabel="Photo credit">
       <ThemedText type="smallBold">
-        {t('detail.photoBy', { author: attribution.author ?? t('detail.unknownAuthor') })}
+        {`Photo: ${attribution.author ?? 'Unknown author'}`}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {attribution.license ? t('detail.license', { license: attribution.license }) : t('detail.unknownLicense')}
+        {attribution.license ? `License: ${attribution.license}` : 'License not stated'}
       </ThemedText>
       {attribution.source ? (
         <ThemedText type="small" themeColor="textSecondary">
-          {t('detail.source', { source: formatSourceName(attribution.source) })}
+          {`Source: ${formatSourceName(attribution.source)}`}
         </ThemedText>
       ) : null}
       <View style={styles.links}>
-        <LinkButton label={t('detail.viewLicense')} url={attribution.licenseUrl} />
-        <LinkButton label={t('detail.viewSource')} url={attribution.sourceUrl} />
+        <LinkButton label="View license" url={attribution.licenseUrl} />
+        <LinkButton label="View source" url={attribution.sourceUrl} />
       </View>
     </View>
   );

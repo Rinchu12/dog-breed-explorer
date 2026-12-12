@@ -9,7 +9,6 @@ import { ErrorBoundary } from '@/components/common/error-boundary';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import type { BreedDetail } from '@/features/breeds/types';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 import { DetailTabs, type DetailTab } from '../components/detail-tabs';
 import { GalleryTab } from '../components/gallery-tab';
@@ -40,7 +39,7 @@ export function BreedDetailScreen({ id }: { id: string }) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        <EmptyState loading title={t('common.loading')} />
+        <EmptyState loading title="Loading…" />
       </View>
     );
   }
@@ -49,7 +48,7 @@ export function BreedDetailScreen({ id }: { id: string }) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        <EmptyState title={t('detail.notFoundTitle')} body={t('detail.notFoundBody')} />
+        <EmptyState title="Breed not found" body="This breed is not in the saved catalogue. Go back and pick another breed." />
       </View>
     );
   }
@@ -63,7 +62,7 @@ export function BreedDetailScreen({ id }: { id: string }) {
         stickyHeaderIndices={[0]}>
         <View style={[styles.tabs, { backgroundColor: theme.background }]}>
           <DetailTabs value={tab} onChange={setTab} />
-          {refreshing ? <Banner tone="info" message={t('detail.refreshing')} /> : null}
+          {refreshing ? <Banner tone="info" message="Updating details…" /> : null}
         </View>
         <ErrorBoundary resetKey={`${id}:${tab}`}>
           <TabContent tab={tab} detail={detail} width={contentWidth} />

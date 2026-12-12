@@ -3,10 +3,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { BorderWidth, MinTouchTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 export const DETAIL_TABS = ['overview', 'traits', 'gallery'] as const;
 export type DetailTab = (typeof DETAIL_TABS)[number];
+
+const TAB_LABELS: Readonly<Record<DetailTab, string>> = {
+  overview: 'Overview',
+  traits: 'Traits',
+  gallery: 'Gallery',
+};
 
 type Props = {
   value: DetailTab;
@@ -22,13 +27,13 @@ export function DetailTabs({ value, onChange }: Props) {
       style={[styles.container, { backgroundColor: theme.backgroundElement }]}>
       {DETAIL_TABS.map((tab) => {
         const selected = tab === value;
-        const label = t(`detail.tabs.${tab}`);
+        const label = TAB_LABELS[tab];
         return (
           <Pressable
             key={tab}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={t('detail.tabA11y', { tab: label })}
+            accessibilityLabel={`${label} tab`}
             onPress={() => onChange(tab)}
             style={[
               styles.tab,

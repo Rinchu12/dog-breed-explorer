@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { MinTouchTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 type Tone = 'info' | 'warning' | 'error';
 
@@ -45,7 +44,7 @@ export function Banner({ tone, message, actionLabel, onAction, onDismiss }: Prop
       {onDismiss ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('common.dismiss')}
+          accessibilityLabel="Dismiss"
           onPress={onDismiss}
           hitSlop={Spacing.two}
           style={styles.action}>

@@ -8,7 +8,6 @@ import { Spacing } from '@/constants/theme';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 import { useSyncProgressStore } from '@/store/sync-progress-store';
 import { formatRelativeTime } from '@/utils/relative-time';
 
@@ -29,16 +28,16 @@ export function SyncStatus() {
 
   const lastSynced =
     meta.lastSuccessAt !== null
-      ? t('sync.lastSynced', { relative: formatRelativeTime(meta.lastSuccessAt, now) })
-      : t('sync.neverSynced');
+      ? `Last synced ${formatRelativeTime(meta.lastSuccessAt, now)}`
+      : 'Not synced yet';
 
   let line: string;
   if (syncing) {
     line = progress
-      ? t('sync.syncingProgress', { done: progress.done, total: progress.total })
-      : t('sync.syncing');
+      ? `Syncing… ${progress.done} of ${progress.total} pages`
+      : 'Syncing…';
   } else if (!isOnline) {
-    line = `${t('sync.offline')} · ${lastSynced}`;
+    line = `Offline · showing saved data · ${lastSynced}`;
   } else {
     line = lastSynced;
   }
@@ -58,14 +57,14 @@ export function SyncStatus() {
           </ThemedText>
         ) : null}
         <ThemedText type="caption" themeColor="textSecondary" style={styles.text}>
-          {stale ? `${line} · ${t('sync.stale')}` : line}
+          {stale ? `${line} · ${'Data may be out of date'}` : line}
         </ThemedText>
       </View>
       {showError && syncError ? (
         <Banner
           tone={syncError.kind === 'offline' ? 'warning' : 'error'}
           message={syncErrorMessage(syncError)}
-          actionLabel={isOnline ? t('common.retry') : undefined}
+          actionLabel={isOnline ? 'Retry' : undefined}
           onAction={() => void query.refetch()}
           onDismiss={() => setDismissedErrorKey(errorKey)}
         />

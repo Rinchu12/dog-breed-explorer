@@ -4,18 +4,27 @@ import { Chip } from '@/components/common/chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { BreedDetail, Range } from '@/features/breeds/types';
-import { t, tOptional, type TranslationKey } from '@/localization';
 
 import { FactList } from './fact-list';
 import { HeroImage } from './hero-image';
 
-function formatRange(range: Range | null, key: TranslationKey): string | null {
+const KENNEL_CLUBS: Readonly<Record<string, string>> = {
+  AKC: 'American Kennel Club',
+  FCI: 'Fédération Cynologique Internationale',
+  UKC: 'United Kennel Club',
+  KC: 'The Kennel Club (UK)',
+  CKC: 'Canadian Kennel Club',
+  ANKC: 'Australian National Kennel Council',
+  NZKC: 'Dogs New Zealand',
+};
+
+function formatRange(range: Range | null, unit: string): string | null {
   if (!range) return null;
-  return t(key, { min: range.min, max: range.max });
+  return `${range.min}–${range.max} ${unit}`;
 }
 
 function kennelClubLabel(code: string): string {
-  const fullName = tOptional(`kennelClubs.${code}`);
+  const fullName = Object.hasOwn(KENNEL_CLUBS, code) ? KENNEL_CLUBS[code] : null;
   return fullName ? `${code} · ${fullName}` : code;
 }
 
@@ -33,7 +42,7 @@ export function OverviewTab({ detail }: Props) {
       {detail.description ? (
         <View style={styles.section}>
           <ThemedText type="heading" accessibilityRole="header">
-            {t('detail.about')}
+            About
           </ThemedText>
           <ThemedText>{detail.description}</ThemedText>
         </View>
@@ -41,44 +50,44 @@ export function OverviewTab({ detail }: Props) {
 
       <View style={styles.section}>
         <ThemedText type="heading" accessibilityRole="header">
-          {t('detail.lifeSpan')}
+          Life span
         </ThemedText>
         <ThemedText>
-          {formatRange(detail.lifeSpan, 'detail.lifeSpanValue') ?? t('common.notAvailable')}
+          {formatRange(detail.lifeSpan, 'years') ?? 'Not available'}
         </ThemedText>
       </View>
 
       <FactList
-        title={t('detail.weight')}
+        title="Weight"
         facts={[
-          { label: t('detail.male'), value: formatRange(detail.weightKg.male, 'detail.kgRange') },
-          { label: t('detail.female'), value: formatRange(detail.weightKg.female, 'detail.kgRange') },
+          { label: 'Male', value: formatRange(detail.weightKg.male, 'kg') },
+          { label: 'Female', value: formatRange(detail.weightKg.female, 'kg') },
         ]}
       />
 
       <FactList
-        title={t('detail.height')}
+        title="Height"
         facts={[
-          { label: t('detail.male'), value: formatRange(detail.heightCm.male, 'detail.cmRange') },
-          { label: t('detail.female'), value: formatRange(detail.heightCm.female, 'detail.cmRange') },
+          { label: 'Male', value: formatRange(detail.heightCm.male, 'cm') },
+          { label: 'Female', value: formatRange(detail.heightCm.female, 'cm') },
         ]}
       />
 
       <FactList
-        title={t('detail.origin')}
+        title="Origin"
         facts={[
-          { label: t('detail.era'), value: detail.origin.era },
-          { label: t('detail.region'), value: detail.origin.region },
-          { label: t('detail.country'), value: detail.origin.country },
+          { label: 'Era', value: detail.origin.era },
+          { label: 'Region', value: detail.origin.region },
+          { label: 'Country', value: detail.origin.country },
         ]}
       />
 
       <FactList
-        title={t('detail.coat')}
+        title="Coat"
         facts={[
-          { label: t('detail.coat'), value: coatParts.length > 0 ? coatParts.join(' · ') : null },
+          { label: 'Coat', value: coatParts.length > 0 ? coatParts.join(' · ') : null },
           {
-            label: t('detail.coatColors'),
+            label: 'Colours',
             value: detail.coat.colors.length > 0 ? detail.coat.colors.join(', ') : null,
           },
         ]}
@@ -86,7 +95,7 @@ export function OverviewTab({ detail }: Props) {
 
       <View style={styles.section}>
         <ThemedText type="heading" accessibilityRole="header">
-          {t('detail.otherNames')}
+          Other names
         </ThemedText>
         {detail.otherNames.length > 0 ? (
           <View style={styles.tags}>
@@ -95,13 +104,13 @@ export function OverviewTab({ detail }: Props) {
             ))}
           </View>
         ) : (
-          <ThemedText themeColor="textSecondary">{t('common.noneListed')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{'None listed'}</ThemedText>
         )}
       </View>
 
       <View style={styles.section}>
         <ThemedText type="heading" accessibilityRole="header">
-          {t('detail.recognizedBy')}
+          Recognized by
         </ThemedText>
         {detail.recognizedBy.length > 0 ? (
           detail.recognizedBy.map((code) => (
@@ -110,7 +119,7 @@ export function OverviewTab({ detail }: Props) {
             </ThemedText>
           ))
         ) : (
-          <ThemedText themeColor="textSecondary">{t('common.noneListed')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{'None listed'}</ThemedText>
         )}
       </View>
     </View>

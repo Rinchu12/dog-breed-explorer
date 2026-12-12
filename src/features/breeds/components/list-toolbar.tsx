@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { BorderWidth, FontSize, MinTouchTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t, tp } from '@/localization';
 import { useFilterStore } from '@/store/filter-store';
 
 import { countActiveFilters } from '../utils/filter-breeds';
@@ -32,9 +31,9 @@ export function ListToolbar({ onOpenFilters }: Props) {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder={t('list.searchPlaceholder')}
+          placeholder="Search by name or other names"
           placeholderTextColor={theme.textSecondary}
-          accessibilityLabel={t('list.searchLabel')}
+          accessibilityLabel="Search breeds"
           autoCorrect={false}
           autoCapitalize="none"
           clearButtonMode="never"
@@ -45,7 +44,7 @@ export function ListToolbar({ onOpenFilters }: Props) {
           <Pressable
             onPress={() => setQuery('')}
             accessibilityRole="button"
-            accessibilityLabel={t('list.clearSearch')}
+            accessibilityLabel="Clear search"
             hitSlop={Spacing.two}
             style={styles.clear}>
             <ThemedText themeColor="textSecondary">✕</ThemedText>
@@ -56,7 +55,7 @@ export function ListToolbar({ onOpenFilters }: Props) {
         onPress={onOpenFilters}
         accessibilityRole="button"
         accessibilityLabel={
-          activeCount > 0 ? tp('list.filtersA11y', activeCount) : t('list.filters')
+          activeCount > 0 ? `Filters, ${activeCount} active` : 'Filters'
         }
         style={({ pressed }) => [
           styles.filterButton,
@@ -67,7 +66,7 @@ export function ListToolbar({ onOpenFilters }: Props) {
           },
         ]}>
         <ThemedText type="smallBold" themeColor={activeCount > 0 ? 'primary' : 'text'}>
-          {t('list.filters')}
+          Filters
         </ThemedText>
         {activeCount > 0 ? (
           <View style={[styles.badge, { backgroundColor: theme.primary }]}>

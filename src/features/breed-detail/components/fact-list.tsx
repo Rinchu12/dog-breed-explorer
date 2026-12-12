@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { BorderWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 export type Fact = { readonly label: string; readonly value: string | null };
 
@@ -33,7 +32,7 @@ export function FactList({ title, facts }: Props) {
               {fact.label}
             </ThemedText>
             <ThemedText type="small" style={styles.value}>
-              {fact.value ?? t('common.notAvailable')}
+              {fact.value ?? 'Not available'}
             </ThemedText>
           </View>
         ))}

@@ -1,25 +1,21 @@
-import { t } from '@/localization';
 import type { SyncErrorInfo } from '@/services/sync/types';
 
-/** User-facing, localized text for a sync error. Never exposes raw server messages. */
+/** User-facing text for a sync error. Never exposes raw server messages. */
 export function syncErrorMessage(error: SyncErrorInfo): string {
   switch (error.kind) {
     case 'partial':
-      return t('sync.errorPartial', {
-        failed: error.failedPages ?? 0,
-        total: error.totalPages ?? 0,
-      });
+      return `Some breeds couldn't be refreshed (${error.failedPages ?? 0} of ${error.totalPages ?? 0} pages). Showing saved data.`;
     case 'offline':
-      return t('sync.errorOffline');
+      return "You're offline. Showing saved data.";
     case 'timeout':
-      return t('sync.errorTimeout');
+      return 'The breed service took too long to respond. Showing saved data.';
     case 'server':
-      return t('sync.errorServer');
+      return 'The breed service is having trouble. Showing saved data.';
     case 'network':
-      return t('sync.errorNetwork');
+      return "Couldn't reach the breed service. Showing saved data.";
     case 'invalid':
-      return t('sync.errorInvalid');
+      return 'The breed service sent data we could not read. Showing saved data.';
     case 'unknown':
-      return t('sync.errorUnknown');
+      return 'Sync failed. Showing saved data.';
   }
 }

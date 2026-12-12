@@ -8,7 +8,6 @@ import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
 import { useCatalogBootstrap } from '@/features/breeds/hooks/use-catalog-bootstrap';
 import { useThumbnailPrefetch } from '@/features/breeds/hooks/use-thumbnail-prefetch';
-import { t } from '@/localization';
 import { queryClient, setupReactNativeQueryManagers } from '@/services/query/query-client';
 
 export { RouteErrorFallback as ErrorBoundary } from '@/components/common/route-error-fallback';
@@ -37,12 +36,12 @@ function AppNavigator() {
   useThumbnailPrefetch();
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-      <Stack.Screen name="index" options={{ title: t('list.title') }} />
+      <Stack.Screen name="index" options={{ title: 'Dog Breeds' }} />
       <Stack.Screen name="breed/[id]" options={{ title: '' }} />
       <Stack.Screen
         name="filters"
         options={{
-          title: t('filters.title'),
+          title: 'Filters',
           presentation: 'formSheet',
           sheetAllowedDetents: [0.85, 1],
           sheetGrabberVisible: true,

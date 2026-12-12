@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Sizes } from '@/constants/theme';
 import type { BreedImage } from '@/features/breeds/types';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 import { useProgressiveImage } from '../hooks/use-progressive-image';
 
@@ -30,7 +29,7 @@ export function HeroImage({ image, breedName }: Props) {
         contentFit="cover"
         transition={150}
         style={styles.image}
-        accessibilityLabel={t('detail.heroImageA11y', { breed: breedName })}
+        accessibilityLabel={`Photo of the ${breedName}`}
       />
     </View>
   );

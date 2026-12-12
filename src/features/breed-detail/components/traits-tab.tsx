@@ -3,8 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { Chip } from '@/components/common/chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { EXERCISE_LABEL, TRAIT_LABELS } from '@/features/breeds/labels';
 import { SCORED_TRAIT_KEYS, TRAIT_SCORE_MAX, type BreedDetail } from '@/features/breeds/types';
-import { t } from '@/localization';
 
 import { TraitScale } from './trait-scale';
 
@@ -22,36 +22,36 @@ export function TraitsTab({ detail }: Props) {
     <View style={styles.container}>
       <View style={styles.section}>
         <ThemedText type="heading" accessibilityRole="header">
-          {t('detail.scoredTraits')}
+          Trait scores
         </ThemedText>
         {SCORED_TRAIT_KEYS.map((key) => {
           const score = detail.traits[key];
           return (
             <TraitScale
               key={key}
-              label={t(`traits.${key}`)}
+              label={TRAIT_LABELS[key]}
               value={score}
               max={TRAIT_SCORE_MAX}
-              valueText={score === null ? null : t('detail.traitScore', { score })}
+              valueText={score === null ? null : `${score} out of ${TRAIT_SCORE_MAX}`}
             />
           );
         })}
         <TraitScale
-          label={t('traits.exercise_minutes')}
+          label={EXERCISE_LABEL}
           value={detail.exerciseMinutes}
           max={EXERCISE_SCALE_MAX_MINUTES}
           segments={1}
           valueText={
             detail.exerciseMinutes === null
               ? null
-              : t('detail.exerciseValue', { minutes: detail.exerciseMinutes })
+              : `${detail.exerciseMinutes} min per day`
           }
         />
       </View>
 
       <View style={styles.section}>
         <ThemedText type="heading" accessibilityRole="header">
-          {t('detail.temperament')}
+          Temperament
         </ThemedText>
         {detail.temperament.length > 0 ? (
           <View style={styles.tags}>
@@ -60,7 +60,7 @@ export function TraitsTab({ detail }: Props) {
             ))}
           </View>
         ) : (
-          <ThemedText themeColor="textSecondary">{t('common.noneListed')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{'None listed'}</ThemedText>
         )}
       </View>
     </View>

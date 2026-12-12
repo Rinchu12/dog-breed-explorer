@@ -12,11 +12,11 @@ function pageOfBreeds(page: number) {
   return Array.from({ length: size }, (_, i) => rawBreed({ name: `Breed ${start + i}` }));
 }
 
-function fakeHttp(handler: (path: string) => unknown): HttpClient & { paths: string[] } {
+function fakeHttp(handler: (path: string) => unknown): Pick<HttpClient, 'get'> & { paths: string[] } {
   const paths: string[] = [];
   return {
     paths,
-    async getJson(path) {
+    async get(path) {
       paths.push(path);
       const result = handler(path);
       if (result instanceof Error) throw result;

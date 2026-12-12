@@ -75,7 +75,7 @@ flowchart LR
      was complete;
    - returns the snapshot re-read from SQLite, so the cache always mirrors disk;
    - on outright failure, throws `CatalogSyncError`, so the cached data stays and
-     `query.error` carries the localized error kind.
+     `query.error` carries the error kind.
 3. **List.** `useBreedListModel` takes the summaries, applies search (debounced
    250 ms) and filters, and flattens the result into sticky-header sections for
    FlashList.
@@ -128,10 +128,9 @@ src/
   store/                       # Zustand client state: filter-store, sync-progress-store
   components/                  # ThemedText/View + common/ (Button, Chip, Banner, EmptyState, ErrorBoundary)
   hooks/                       # app-wide hooks (theme, online status, debounce, now, cached image)
-  localization/                # typed t()/tp() + resources/en.ts
   constants/theme.ts           # design tokens (light + dark)
   config/env.ts                # EXPO_PUBLIC_* parsing with safe defaults
-  utils/                       # guards, backoff, relative-time
+  utils/                       # guards, backoff, relative-time, pluralize
   __tests__/                   # Jest tests + fixtures
 ```
 
@@ -193,7 +192,7 @@ CREATE INDEX idx_image_cache_lru ON image_cache (variant, last_access_at);
 | --- | --- |
 | HTTP | `HttpError{kind}` (timeout, network, server, client, invalid, aborted). Retries only transient kinds. |
 | Parsing | Invalid records are dropped and counted. Invalid envelopes throw `InvalidResponseError`. |
-| Sync | Errors are classified into a `SyncErrorInfo` and persisted in `sync_state`. The UI maps each kind to localized text. Raw messages are never shown. |
+| Sync | Errors are classified into a `SyncErrorInfo` and persisted in `sync_state`. The UI maps each kind to a fixed English message. Raw messages are never shown. |
 | Rendering | Route `ErrorBoundary` exports, a boundary around the list, and one per detail tab. |
 | Storage | `getDatabase()` resets its promise on failure so the next call retries. If seeding from SQLite fails, the app still starts and the catalogue query fetches from the network. |
 

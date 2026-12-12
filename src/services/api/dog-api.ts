@@ -73,17 +73,17 @@ async function runPool<T>(items: readonly T[], limit: number, task: (item: T) =>
   await Promise.all(workers);
 }
 
-export function createDogApi(http: HttpClient): DogApi {
+export function createDogApi(http: Pick<HttpClient, 'get'>): DogApi {
   const fetchBreedPage = async (page: number, signal?: AbortSignal) =>
-    parseBreedPage(await http.getJson(breedsPagePath(page), { signal }));
+    parseBreedPage(await http.get(breedsPagePath(page), { signal }));
 
   return {
     async fetchGroups(signal) {
-      return parseGroups(await http.getJson('/groups', { signal }));
+      return parseGroups(await http.get('/groups', { signal }));
     },
 
     async fetchBreed(id, signal) {
-      return parseSingleBreed(await http.getJson(`/breeds/${encodeURIComponent(id)}`, { signal }));
+      return parseSingleBreed(await http.get(`/breeds/${encodeURIComponent(id)}`, { signal }));
     },
 
     fetchBreedPage,

@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Sizes, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 type Props = {
   label: string;
@@ -23,7 +22,7 @@ type Props = {
 export function TraitScale({ label, value, max, valueText, segments = max }: Props) {
   const theme = useTheme();
   const fraction = value === null ? 0 : Math.min(1, Math.max(0, value / max));
-  const spoken = valueText ?? t('common.notAvailable');
+  const spoken = valueText ?? 'Not available';
 
   return (
     <View

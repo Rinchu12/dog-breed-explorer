@@ -146,7 +146,7 @@ renders once the images are added.*
 - **Catalogue store:** sync de-duplication, progressive first load, offline manual
   refresh, detail LRU bound.
 - **Search, filters and sectioning;** size bands; eviction policy; auto-sync policy;
-  localization; relative time.
+  relative time.
 - **`TraitScale`** component accessibility.
 
 ## Assumptions

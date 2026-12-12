@@ -149,7 +149,7 @@ The pieces:
 | App returns to foreground | `AppState` → `focusManager` → same check. |
 | Some pages fail after retries | Successful pages are written. **Nothing is pruned.** "Last synced" does **not** advance. Banner: "Some breeds couldn't be refreshed (1 of 6 pages). Showing saved data." with Retry. |
 | Groups endpoint fails | Breeds are still saved; reported as partial. |
-| Whole sync fails | Cached data untouched; a localized banner for the error kind (timeout / network / server / invalid). |
+| Whole sync fails | Cached data untouched; a banner for the error kind (timeout / network / server / invalid). |
 | Pull-to-refresh while offline | No request is made; "You're offline. Showing saved data." |
 | First launch while offline | Explanatory empty state with Retry. |
 
@@ -241,12 +241,12 @@ the values match published breed standards (e.g. Affenpinscher 4–6 kg, 23–29
 **Trait threshold filter:** "good with children / dogs / strangers ≥ 3, 4 or 5",
 one threshold per trait, combined with AND.
 
-## 11. Localization and theming
+## 11. Text and theming
 
-- **Localization.** A small typed `t()` / `tp()` layer: keys are compile-time checked
-  against `en.ts`, with CLDR plural categories. It doesn't depend on
-  `Intl.RelativeTimeFormat` or `Intl.PluralRules`, which some Hermes builds lack.
-  Only English ships, but the structure is ready for more locales.
+- **Text.** The app is English-only; strings live next to the components that use
+  them, and attribute labels shared across screens are in
+  `src/features/breeds/labels.ts`. Relative time and plurals are formatted by hand
+  because some Hermes builds lack `Intl.RelativeTimeFormat` / `Intl.PluralRules`.
 - **Theming.** All colours, spacing, radii and type sizes are tokens in
   `src/constants/theme.ts`, with light and dark palettes following the system
   setting. Status is never conveyed by colour alone (icons, text, ✓ marks,

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { BorderWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t, tp } from '@/localization';
+import { pluralize } from '@/utils/pluralize';
 
 type Props = {
   label: string | null;
@@ -12,11 +12,11 @@ type Props = {
 
 export function SectionHeader({ label, count }: Props) {
   const theme = useTheme();
-  const title = label ?? t('list.otherGroup');
+  const title = label ?? 'Other';
   return (
     <View
       accessibilityRole="header"
-      accessibilityLabel={tp('list.sectionA11y', count, { group: title })}
+      accessibilityLabel={`${title}, ${count} ${pluralize(count, 'breed', 'breeds')}`}
       style={[
         styles.container,
         { backgroundColor: theme.backgroundElement, borderBottomColor: theme.border },
@@ -25,7 +25,7 @@ export function SectionHeader({ label, count }: Props) {
         {title}
       </ThemedText>
       <ThemedText type="caption" themeColor="textSecondary">
-        {tp('list.resultCount', count)}
+        {`${count} ${pluralize(count, 'breed', 'breeds')}`}
       </ThemedText>
     </View>
   );

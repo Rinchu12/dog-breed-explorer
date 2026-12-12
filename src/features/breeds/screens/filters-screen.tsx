@@ -7,14 +7,46 @@ import { Chip } from '@/components/common/chip';
 import { ThemedText } from '@/components/themed-text';
 import { BorderWidth, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t, tp } from '@/localization';
+import { pluralize } from '@/utils/pluralize';
 import { useFilterStore } from '@/store/filter-store';
 
 import { FilterSection } from '../components/filter-section';
 import { useBreedListModel } from '../hooks/use-breed-list-model';
 import { useCatalogQuery } from '../hooks/use-catalog-query';
-import { COAT_FILTERS, FILTERABLE_TRAITS, SIZE_BANDS } from '../types';
-import { HYPOALLERGENIC_OPTIONS, TRAIT_THRESHOLD_OPTIONS } from '../utils/filter-breeds';
+import { TRAIT_LABELS } from '../labels';
+import {
+  COAT_FILTERS,
+  FILTERABLE_TRAITS,
+  SIZE_BANDS,
+  TRAIT_SCORE_MAX,
+  type CoatFilter,
+  type SizeBand,
+} from '../types';
+import {
+  HYPOALLERGENIC_OPTIONS,
+  TRAIT_THRESHOLD_OPTIONS,
+  type HypoallergenicOption,
+} from '../utils/filter-breeds';
+
+const SIZE_BAND_FILTER_LABELS: Readonly<Record<SizeBand, string>> = {
+  small: 'Small · under 10 kg',
+  medium: 'Medium · 10–25 kg',
+  large: 'Large · 25–45 kg',
+  giant: 'Giant · 45 kg+',
+};
+
+const COAT_FILTER_LABELS: Readonly<Record<CoatFilter, string>> = {
+  short: 'Short',
+  medium: 'Medium',
+  long: 'Long',
+  wire: 'Wire',
+  hairless: 'Hairless',
+};
+
+const HYPOALLERGENIC_LABELS: Readonly<Record<HypoallergenicOption, string>> = {
+  yes: 'Yes',
+  no: 'No',
+};
 
 function GroupFilters() {
   const { groupsById } = useCatalogQuery().catalog;
@@ -23,7 +55,7 @@ function GroupFilters() {
   const groups = Object.values(groupsById).sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <FilterSection title={t('filters.group')}>
+    <FilterSection title="Breed group">
       {groups.map((group) => (
         <Chip
           key={group.id}
@@ -44,18 +76,18 @@ function TraitFilters() {
     <View style={styles.traits}>
       <View>
         <ThemedText type="smallBold" accessibilityRole="header">
-          {t('filters.traits')}
+          Minimum trait score
         </ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">
-          {t('filters.traitsHint')}
+          Only show breeds scoring at least this much (out of 5)
         </ThemedText>
       </View>
       {FILTERABLE_TRAITS.map((trait) => (
         <View key={trait} style={styles.traitRow} accessibilityRole="radiogroup">
-          <ThemedText type="small">{t(`traits.${trait}`)}</ThemedText>
+          <ThemedText type="small">{TRAIT_LABELS[trait]}</ThemedText>
           <View style={styles.chips}>
             <Chip
-              label={t('filters.traitAny')}
+              label="Any"
               role="radio"
               selected={minimums[trait] === null}
               onPress={() => setTraitMinimum(trait, null)}
@@ -63,8 +95,8 @@ function TraitFilters() {
             {TRAIT_THRESHOLD_OPTIONS.map((score) => (
               <Chip
                 key={score}
-                label={t('filters.traitAtLeast', { score })}
-                accessibilityLabel={t('filters.traitAtLeastA11y', { score })}
+                label={`${score}+`}
+                accessibilityLabel={`At least ${score} out of ${TRAIT_SCORE_MAX}`}
                 role="radio"
                 selected={minimums[trait] === score}
                 onPress={() => setTraitMinimum(trait, score)}
@@ -92,33 +124,33 @@ export function FiltersScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <GroupFilters />
 
-        <FilterSection title={t('filters.size')} hint={t('filters.sizeHint')}>
+        <FilterSection title="Size" hint="Based on average adult weight">
           {SIZE_BANDS.map((band) => (
             <Chip
               key={band}
-              label={t(`filters.sizeBand.${band}`)}
+              label={SIZE_BAND_FILTER_LABELS[band]}
               selected={filters.sizeBands.includes(band)}
               onPress={() => toggleSizeBand(band)}
             />
           ))}
         </FilterSection>
 
-        <FilterSection title={t('filters.coat')}>
+        <FilterSection title="Coat">
           {COAT_FILTERS.map((coat) => (
             <Chip
               key={coat}
-              label={t(`filters.coatOption.${coat}`)}
+              label={COAT_FILTER_LABELS[coat]}
               selected={filters.coats.includes(coat)}
               onPress={() => toggleCoat(coat)}
             />
           ))}
         </FilterSection>
 
-        <FilterSection title={t('filters.hypoallergenic')}>
+        <FilterSection title="Hypoallergenic">
           {HYPOALLERGENIC_OPTIONS.map((option) => (
             <Chip
               key={option}
-              label={t(`filters.${option}`)}
+              label={HYPOALLERGENIC_LABELS[option]}
               selected={filters.hypoallergenic.includes(option)}
               onPress={() => toggleHypoallergenic(option)}
             />
@@ -137,9 +169,9 @@ export function FiltersScreen() {
             backgroundColor: theme.background,
           },
         ]}>
-        <Button label={t('filters.reset')} variant="secondary" onPress={resetFilters} />
+        <Button label="Reset" variant="secondary" onPress={resetFilters} />
         <View style={styles.primaryAction}>
-          <Button label={tp('filters.showResults', breedCount)} onPress={() => router.back()} />
+          <Button label={`Show ${breedCount} ${pluralize(breedCount, 'breed', 'breeds')}`} onPress={() => router.back()} />
         </View>
       </View>
     </View>

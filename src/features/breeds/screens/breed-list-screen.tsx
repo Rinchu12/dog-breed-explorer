@@ -9,7 +9,7 @@ import { ErrorBoundary } from '@/components/common/error-boundary';
 import { Spacing } from '@/constants/theme';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useTheme } from '@/hooks/use-theme';
-import { t, tp } from '@/localization';
+import { pluralize } from '@/utils/pluralize';
 import { useFilterStore } from '@/store/filter-store';
 
 import { BreedRow } from '../components/breed-row';
@@ -41,13 +41,13 @@ function CatalogPlaceholder() {
   const { query, syncError } = useCatalogQuery();
   const retry = () => void query.refetch();
 
-  if (query.isFetching) return <EmptyState loading title={t('list.firstLoad')} />;
+  if (query.isFetching) return <EmptyState loading title="Downloading the breed catalogue…" />;
   if (!isOnline) {
     return (
       <EmptyState
-        title={t('list.noCacheOfflineTitle')}
-        body={t('list.noCacheOfflineBody')}
-        actionLabel={t('common.retry')}
+        title="You're offline"
+        body="Connect to the internet once to download the breed catalogue. After that, it works offline."
+        actionLabel="Retry"
         onAction={retry}
       />
     );
@@ -55,14 +55,14 @@ function CatalogPlaceholder() {
   if (syncError || query.isError) {
     return (
       <EmptyState
-        title={t('list.noCacheErrorTitle')}
-        body={t('list.noCacheErrorBody')}
-        actionLabel={t('common.retry')}
+        title="Couldn't load breeds"
+        body="Check your connection and try again."
+        actionLabel="Retry"
         onAction={retry}
       />
     );
   }
-  return <EmptyState loading title={t('list.firstLoad')} />;
+  return <EmptyState loading title="Downloading the breed catalogue…" />;
 }
 
 function BreedList() {
@@ -98,12 +98,12 @@ function BreedList() {
       refreshControl={
         <RefreshControl refreshing={manualRefreshing} onRefresh={onRefresh} tintColor={theme.textSecondary} />
       }
-      accessibilityLabel={tp('list.resultCount', model.breedCount)}
+      accessibilityLabel={`${model.breedCount} ${pluralize(model.breedCount, 'breed', 'breeds')}`}
       ListEmptyComponent={
         <EmptyState
-          title={t('list.emptyTitle')}
-          body={t('list.emptyBody')}
-          actionLabel={t('list.clearAll')}
+          title="No breeds match"
+          body="Try a different search or loosen your filters."
+          actionLabel="Clear search and filters"
           onAction={resetAll}
         />
       }

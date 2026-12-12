@@ -4,9 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { MinTouchTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 import { imageCache } from '@/services/images/image-cache';
 
+import { COAT_LABELS, SIZE_BAND_LABELS } from '../labels';
 import type { BreedSummary } from '../types';
 
 type Props = {
@@ -16,10 +16,10 @@ type Props = {
 
 function describe(breed: BreedSummary): string[] {
   const parts: string[] = [];
-  if (breed.sizeBand) parts.push(t(`breedAttributes.sizeBand.${breed.sizeBand}`));
-  if (breed.isWireCoat) parts.push(t('breedAttributes.coat.wire'));
-  else if (breed.coatLength) parts.push(t(`breedAttributes.coat.${breed.coatLength}`));
-  if (breed.lifeSpan) parts.push(t('list.lifeSpanShort', breed.lifeSpan));
+  if (breed.sizeBand) parts.push(SIZE_BAND_LABELS[breed.sizeBand]);
+  if (breed.isWireCoat) parts.push('Wire coat');
+  else if (breed.coatLength) parts.push(COAT_LABELS[breed.coatLength]);
+  if (breed.lifeSpan) parts.push(`${breed.lifeSpan.min}–${breed.lifeSpan.max} yrs`);
   return parts;
 }
 
@@ -32,7 +32,7 @@ export function BreedRow({ breed, onPress }: Props) {
   const meta = describe(breed);
   // Synchronous lookup: local file when cached (offline-safe), remote otherwise.
   const source = imageCache.getLocalUri(breed.thumbUrl) ?? breed.thumbUrl;
-  const a11yLabel = [breed.name, ...meta, breed.hypoallergenic ? t('list.hypoallergenic') : null]
+  const a11yLabel = [breed.name, ...meta, breed.hypoallergenic ? 'Hypoallergenic' : null]
     .filter(Boolean)
     .join(', ');
 
@@ -41,7 +41,7 @@ export function BreedRow({ breed, onPress }: Props) {
       onPress={() => onPress(breed.id)}
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
-      accessibilityHint={t('list.rowHint')}
+      accessibilityHint="Opens breed details"
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: pressed ? theme.backgroundSelected : theme.background },
@@ -66,7 +66,7 @@ export function BreedRow({ breed, onPress }: Props) {
         ) : null}
         {breed.hypoallergenic ? (
           <ThemedText type="caption" themeColor="success">
-            {`✓ ${t('list.hypoallergenic')}`}
+            {`✓ ${'Hypoallergenic'}`}
           </ThemedText>
         ) : null}
       </View>

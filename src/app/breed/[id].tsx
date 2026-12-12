@@ -5,7 +5,6 @@ import { EmptyState } from '@/components/common/empty-state';
 import { BreedDetailScreen } from '@/features/breed-detail/screens/breed-detail-screen';
 import { parseBreedId } from '@/features/breeds/utils/breed-id';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 export { RouteErrorFallback as ErrorBoundary } from '@/components/common/route-error-fallback';
 
@@ -18,7 +17,7 @@ export default function BreedDetailRoute() {
     return (
       <View style={{ flex: 1, backgroundColor: theme.background }}>
         <Stack.Screen options={{ title: '' }} />
-        <EmptyState title={t('detail.notFoundTitle')} body={t('detail.notFoundBody')} />
+        <EmptyState title="Breed not found" body="This breed is not in the saved catalogue. Go back and pick another breed." />
       </View>
     );
   }

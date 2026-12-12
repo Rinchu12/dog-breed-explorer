@@ -14,7 +14,6 @@ import { ThemedText } from '@/components/themed-text';
 import { MinTouchTarget, Radius, Sizes, Spacing } from '@/constants/theme';
 import type { BreedDetail, BreedImage } from '@/features/breeds/types';
 import { useTheme } from '@/hooks/use-theme';
-import { t } from '@/localization';
 
 import { useProgressiveImage } from '../hooks/use-progressive-image';
 import { ImageAttribution } from './image-attribution';
@@ -76,7 +75,7 @@ export function GalleryTab({ detail, width }: Props) {
   const pageHeight = Math.round(windowHeight * Sizes.galleryHeightRatio);
 
   if (images.length === 0) {
-    return <ThemedText themeColor="textSecondary">{t('detail.noImages')}</ThemedText>;
+    return <ThemedText themeColor="textSecondary">{'No photos available for this breed.'}</ThemedText>;
   }
 
   const current = images[Math.min(index, images.length - 1)];
@@ -109,23 +108,19 @@ export function GalleryTab({ detail, width }: Props) {
               isActive={i === index}
               width={width}
               height={pageHeight}
-              label={t('detail.galleryImageA11y', {
-                current: i + 1,
-                total: images.length,
-                breed: detail.name,
-              })}
+              label={`Photo ${i + 1} of ${images.length} of the ${detail.name}`}
             />
           )}
         />
       </View>
 
       <View style={styles.controls}>
-        <NavButton label={t('detail.previousPhoto')} glyph="‹" disabled={index === 0} onPress={() => goTo(index - 1)} />
+        <NavButton label="Previous photo" glyph="‹" disabled={index === 0} onPress={() => goTo(index - 1)} />
         <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
-          {t('detail.galleryCounter', { current: index + 1, total: images.length })}
+          {`${index + 1} of ${images.length}`}
         </ThemedText>
         <NavButton
-          label={t('detail.nextPhoto')}
+          label="Next photo"
           glyph="›"
           disabled={index >= images.length - 1}
           onPress={() => goTo(index + 1)}
