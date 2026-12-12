@@ -1,56 +1,164 @@
-# Welcome to your Expo app 👋
+# Dog Breed Explorer
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An offline-first React Native app (Expo SDK 58, TypeScript strict) for browsing all
+283 breeds from the [Dog API v2](https://dogapi.dog/docs/api-v2). You can search,
+filter by group, size, coat, hypoallergenic status and trait scores, and open a
+detail screen with Overview, Traits and Gallery tabs. Everything keeps working
+without a network after the first sync.
 
-## Get started
+## Quick start
 
-1. Install dependencies
+**Prerequisites:**
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+- Node.js **≥ 22.13** (required by Expo SDK 58).
+- An iOS Simulator, an Android emulator, or a phone with [Expo Go](https://expo.dev/go).
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env      # optional: every variable has a safe default
+npm run ios               # or: npm run android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+`npm run ios` and `npm run android` start Metro and open the app in **Expo Go** on a
+simulator, emulator or device. Every native module used here ships in Expo Go, so no
+native build is needed. For a standalone development build, use
+`npm run build:ios` or `npm run build:android` (needs Xcode or Android Studio).
 
-### Other setup steps
+| Script | What it does |
+| --- | --- |
+| `npm test` | Jest unit and component tests |
+| `npm run typecheck` | `tsc --noEmit` (strict) |
+| `npm run lint` | `expo lint` |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Environment variables are listed in [.env.example](.env.example). They are
+configuration only: `EXPO_PUBLIC_*` values are bundled into the app, so never put
+secrets there.
 
-## Learn more
+## Architecture overview
 
-To learn more about developing your project with Expo, look at the following resources:
+**SQLite is the source of truth.** On launch the app reads a slim summary of every
+breed from SQLite and seeds it into the TanStack Query cache, then renders
+immediately, with no network involved. The catalogue query's fetch function is the
+sync engine: it fetches the 9 groups and the 6 breed pages (48 per page, 3 requests
+in flight), validates every record, de-duplicates by id, and writes everything to
+SQLite in one transaction. It then re-reads SQLite, so the query cache and disk
+never disagree. Screens never call the API directly. Zustand holds only client
+state (search text, filters, sync progress).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**The data is messy, so parsing is defensive.** The live API sends empty objects for
+missing data, mixed-case temperament tags, empty photo authors, and a coat "wire"
+that is a type rather than a length. All responses go through `unknown` → type-guard
+parsers. The raw API record is persisted and re-validated on read, so cached data
+gets the same checks as network data.
 
-## Join the community
+**The list stays fast by keeping detail data out of it.** Each API record is ~6.5 KB
+of nested JSON. List rows, search and filters only ever see a ~0.5 KB precomputed
+`BreedSummary`; the full record loads from SQLite when a detail screen opens. Images
+use a size-limited file cache we own. Thumbnails are prefetched for offline browsing,
+gallery images are cached on demand, and large images are never written to disk.
 
-Join our community of developers creating universal apps.
+```mermaid
+flowchart LR
+  API[(Dog API v2)] -->|retry + backoff,<br/>6 pages merged| SYNC[Sync engine]
+  SYNC -->|validated records,<br/>one transaction| DB[(SQLite)]
+  DB -->|seed / snapshot| QUERY[TanStack Query<br/>normalized catalogue]
+  QUERY --> LIST[Breed list]
+  QUERY --> DETAIL[Breed detail]
+  FILTERS[Zustand<br/>search + filters] --> LIST
+  NET[expo-network → onlineManager] -->|reconnect → refetch| SYNC
+  IMG[(Image CDN)] --> ICACHE[LRU image cache<br/>size-limited] --> LIST & DETAIL
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (data flow, DB schema, error
+handling) and [docs/DECISIONS.md](docs/DECISIONS.md) (rationale and trade-offs).
+
+## Key technical decisions
+
+- **State management: TanStack Query for server state, Zustand for client
+  state.** The catalogue and breed details are queries (centralized keys in
+  `services/query/query-keys.ts`). Their data is normalized as `breedsById` /
+  `breedIds` / `groupsById`. Zustand holds only search text, filters and sync
+  progress, read through selectors. API data is never copied into Zustand. Query
+  options take their dependencies as arguments, so tests run against in-memory
+  fakes and a fresh `QueryClient`.
+- **Database: SQLite (`expo-sqlite`).** It gives transactional multi-row upserts,
+  per-row updates for single-breed refreshes, and versioned migrations. It also
+  hosts the image-cache index. AsyncStorage would force one large serialized blob
+  with no atomicity.
+- **API layer: centralized HTTP client + TanStack Query, persisted in SQLite.**
+  The HTTP client handles timeouts, `AbortSignal`, exponential backoff with jitter,
+  `Retry-After`, and transient-only retries. Retries happen per request, so query
+  `retry` is off. A page merger reads the page count from `meta.pagination` and
+  doesn't hardcode 6. SQLite stays the persistent store instead of a query
+  persister, which would serialize the whole cache as one blob.
+- **Offline sync strategy:**
+  - Sync runs when the data is stale (> 6 h), when connectivity returns, when the
+    app returns to the foreground, and on pull-to-refresh.
+  - **Partial failures:** successful pages are saved, nothing is pruned, "Last
+    synced" doesn't advance, and a banner offers Retry.
+  - Breeds are only deleted after a *complete* sync.
+  - After a failure the query's `staleTime` drops to one minute, so automatic
+    retries happen at most once a minute.
+- **Navigation: Expo Router.** File-based, typed routes. The `[id]` param is
+  validated as a UUID before use. Error boundaries wrap each route, the list, and
+  each detail tab.
+
+## Performance report
+
+Full methodology and results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+| Metric | Target | Result |
+| --- | --- | --- |
+| Main JS bundle (Hermes bytecode, Android) | n/a | **2.85 MB** (measured with `npx expo export`; app code is 2.8% of source, framework ~64%) |
+| Initial load with cached data | < 3 s | *To capture on device* (see PERFORMANCE.md) |
+| List scroll | 60 fps | *To capture on device* |
+| Memory | < 150 MB | *To capture on device* |
+
+> **Not yet captured.** The profiler, memory and FPS screenshots need a physical
+> device or emulator. They were not available in the environment this was built in,
+> and no numbers have been invented. The capture steps are in
+> [docs/PERFORMANCE.md](docs/PERFORMANCE.md#how-to-capture-the-device-metrics), and
+> the screenshots go in `docs/screenshots/`.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| Breed list (light): `docs/screenshots/list-light.png` | Breed list (dark): `docs/screenshots/list-dark.png` |
+| Filters applied: `docs/screenshots/filters.png` | Offline banner: `docs/screenshots/offline.png` |
+| Detail, Traits tab: `docs/screenshots/detail-traits.png` | Detail, Gallery tab: `docs/screenshots/detail-gallery.png` |
+
+*To be captured from a simulator or device run. The paths are reserved so the table
+renders once the images are added.*
+
+## Testing
+
+`npm test` runs the Jest suite in `src/__tests__/`:
+
+- **Parsers**, against the messy shapes observed live (empty objects, casing
+  duplicates, unsafe URLs).
+- **HTTP client:** retry and backoff timing, no retry on 4xx, `Retry-After`,
+  invalid JSON, abort.
+- **Page merging:** 6 × 48 pages, duplicate records across pages, partial page
+  failure, missing `last`.
+- **Sync engine:** success with prune; partial without prune or `lastSuccessAt`
+  change; groups failure; full failure.
+- **Catalogue store:** sync de-duplication, progressive first load, offline manual
+  refresh, detail LRU bound.
+- **Search, filters and sectioning;** size bands; eviction policy; auto-sync policy;
+  localization; relative time.
+- **`TraitScale`** component accessibility.
+
+## Assumptions
+
+These were made instead of blocking on questions; each is documented in
+[DECISIONS.md](docs/DECISIONS.md#10-data-quality-assumptions-messy-source-data).
+
+- **Size bands** use average adult weight in kg: small < 10, medium 10–25,
+  large 25–45, giant ≥ 45. Height is the fallback when weight is missing.
+- **Coat filter** options are Short / Medium / Long / Wire / Hairless. "Wire" matches
+  the API's coat *type*.
+- **Trait threshold** means a minimum score of 3, 4 or 5 for good with children,
+  dogs and strangers.
+- **Platforms:** iOS and Android are the targets. Web is not supported (see
+  DECISIONS §12).
