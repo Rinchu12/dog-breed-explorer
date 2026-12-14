@@ -1,5 +1,10 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
+/**
+ * Typed Expo app config (replaces the static app.json).
+ * Native behaviour is configured here and through config plugins; the `ios/` and
+ * `android/` folders are generated (Continuous Native Generation) and not committed.
+ */
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "dog-breed-explorer",
@@ -24,7 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: "com.anonymous.dogbreedexplorer",
   },
   web: {
-    output: "server",
+    output: "single",
     favicon: "./assets/images/favicon.png",
   },
   plugins: [
