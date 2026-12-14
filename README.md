@@ -114,22 +114,32 @@ Full methodology and results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | List scroll | 60 fps | *To capture on device* |
 | Memory | < 150 MB | *To capture on device* |
 
-> **Not yet captured.** The profiler, memory and FPS screenshots need a physical
-> device or emulator. They were not available in the environment this was built in,
-> and no numbers have been invented. The capture steps are in
-> [docs/PERFORMANCE.md](docs/PERFORMANCE.md#how-to-capture-the-device-metrics), and
-> the screenshots go in `docs/screenshots/`.
+**Profiler (full 283-breed list):**
+
+<img src="docs/screenshots/Profiler.png" alt="React DevTools Profiler recording of the breed list" width="700" />
+
+> Memory and FPS figures have not been captured yet, and no numbers have been
+> invented. The capture steps are in
+> [docs/PERFORMANCE.md](docs/PERFORMANCE.md#how-to-capture-the-device-metrics).
 
 ## Screenshots
 
-| | |
-| --- | --- |
-| Breed list (light): `docs/screenshots/list-light.png` | Breed list (dark): `docs/screenshots/list-dark.png` |
-| Filters applied: `docs/screenshots/filters.png` | Offline banner: `docs/screenshots/offline.png` |
-| Detail, Traits tab: `docs/screenshots/detail-traits.png` | Detail, Gallery tab: `docs/screenshots/detail-gallery.png` |
+| Breed list (light) | Breed list (dark) | Offline |
+| --- | --- | --- |
+| <img src="docs/screenshots/list-light.png" width="250" /> | <img src="docs/screenshots/list-dark.jpg" width="250" /> | <img src="docs/screenshots/offline-list.png" width="250" /> |
 
-*To be captured from a simulator or device run. The paths are reserved so the table
-renders once the images are added.*
+| Filters | Filters applied | Filtered list |
+| --- | --- | --- |
+| <img src="docs/screenshots/filters.png" width="250" /> | <img src="docs/screenshots/filters-applied.png" width="250" /> | <img src="docs/screenshots/filtered-list.png" width="250" /> |
+
+| Search | Search, no results | |
+| --- | --- | --- |
+| <img src="docs/screenshots/search-list.png" width="250" /> | <img src="docs/screenshots/search-empty.png" width="250" /> | |
+
+| Detail: Overview | Detail: Traits | Detail: Gallery |
+| --- | --- | --- |
+| <img src="docs/screenshots/detail-overview-light.png" width="250" /> | <img src="docs/screenshots/detail-traits-light.png" width="250" /> | <img src="docs/screenshots/detail-gallery-light.png" width="250" /> |
+| <img src="docs/screenshots/detail-overview-dark.png" width="250" /> | <img src="docs/screenshots/detail-traits-dark.png" width="250" /> | <img src="docs/screenshots/detail-gallery-dark.png" width="250" /> |
 
 ## Testing
 
@@ -143,9 +153,14 @@ renders once the images are added.*
   failure, missing `last`.
 - **Sync engine:** success with prune; partial without prune or `lastSuccessAt`
   change; groups failure; full failure.
-- **Catalogue store:** sync de-duplication, progressive first load, offline manual
-  refresh, detail LRU bound.
-- **Search, filters and sectioning;** size bands; eviction policy; auto-sync policy;
+- **Catalogue and detail queries (TanStack Query):**
+  - seeding from SQLite with the last-sync time;
+  - de-duplicated concurrent syncs;
+  - page-by-page first load and progress;
+  - a failed sync keeping cached data and exposing a typed error;
+  - detail refresh updating SQLite and both caches;
+  - abort signal pass-through.
+- **Search, filters and sectioning;** size bands; eviction policy; staleness rules;
   relative time.
 - **`TraitScale`** component accessibility.
 

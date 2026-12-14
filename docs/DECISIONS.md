@@ -222,8 +222,10 @@ The image variants were measured from the API **(observed)**:
 It was already in the template, gives file-based routes with typed routes
 (`experiments.typedRoutes`), and route-level `ErrorBoundary` exports.
 
-- **Routes:** `/` (list), `/breed/[id]` (detail), and `/filters` (iOS form sheet /
-  Android modal).
+- **Routes:** `/` (list), `/breed/[id]` (detail), and `/filters` (a transparent
+  modal that draws its own backdrop and a bottom sheet). It slides up with
+  `Animated` on the native driver. Filters are edited as a draft and applied on
+  "Show N breeds".
 - **Thin route files.** Screens live in `src/features/*/screens`.
 - **Untrusted params.** The `[id]` route param is validated as a UUID
   (`parseBreedId`) before it reaches SQLite or the API.

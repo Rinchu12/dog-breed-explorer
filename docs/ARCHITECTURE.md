@@ -111,7 +111,7 @@ src/
   app/                         # Expo Router routes only (thin)
     _layout.tsx                # QueryClientProvider, Stack, theme, splash, cache seeding
     index.tsx                  # → BreedListScreen
-    filters.tsx                # → FiltersScreen (form sheet)
+    filters.tsx                # → FiltersScreen (transparent modal, bottom sheet)
     breed/[id].tsx             # validates id → BreedDetailScreen
   features/
     breeds/                    # list, search, filters
