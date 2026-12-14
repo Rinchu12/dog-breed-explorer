@@ -22,7 +22,11 @@ export function useBreedListModel(): BreedListModel {
 
   return useMemo(() => {
     const summaries = catalog.breedIds.map((id) => catalog.breedsById[id]);
-    return buildBreedListModel(filterBreeds(summaries, debouncedQuery, filters), catalog.groupsById);
+    return buildBreedListModel(
+      filterBreeds(summaries, debouncedQuery, filters),
+      catalog.groupsById,
+      filters.sortInAsc,
+    );
   }, [catalog, debouncedQuery, filters]);
 }
 

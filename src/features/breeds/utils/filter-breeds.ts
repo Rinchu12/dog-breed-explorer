@@ -21,6 +21,8 @@ export type BreedFilters = {
   readonly coats: readonly CoatFilter[];
   readonly hypoallergenic: readonly HypoallergenicOption[];
   readonly traitMinimums: { readonly [K in FilterableTrait]: number | null };
+  /** Name order for sections and breeds: `true` is A–Z, `false` is Z–A. */
+  readonly sortInAsc: boolean;
 };
 
 export const EMPTY_FILTERS: BreedFilters = {
@@ -29,6 +31,7 @@ export const EMPTY_FILTERS: BreedFilters = {
   coats: [],
   hypoallergenic: [],
   traitMinimums: { good_with_children: null, good_with_dogs: null, good_with_strangers: null },
+  sortInAsc: true,
 };
 
 export function countActiveFilters(filters: BreedFilters): number {

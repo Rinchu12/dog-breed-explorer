@@ -133,7 +133,7 @@ export function FiltersScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   // Edits stay local until "Show" applies them; Cancel, backdrop and Android back discard them.
-  const { draft, toggleGroup, toggleSizeBand, toggleCoat, toggleHypoallergenic, setTraitMinimum, reset, apply } =
+  const { draft, toggleGroup, toggleSizeBand, toggleCoat, toggleHypoallergenic, setTraitMinimum, reset, apply, toggleSort } =
     useFilterDraft();
   const breedCount = useFilteredBreedCount(draft);
   const { height } = useWindowDimensions();
@@ -147,7 +147,11 @@ export function FiltersScreen() {
   return (
     <View style={styles.overlay}>
       <Animated.View
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.backdrop, opacity: backdropOpacity }]}>
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: theme.backdrop, opacity: backdropOpacity },
+        ]}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={close}
@@ -163,11 +167,15 @@ export function FiltersScreen() {
           {
             backgroundColor: theme.background,
             // Tall, but never under the status bar / notch, and a strip of backdrop stays tappable.
-            maxHeight: Math.min(height * Sizes.sheetMaxHeightRatio, height - insets.top - Spacing.three),
+            maxHeight: Math.min(
+              height * Sizes.sheetMaxHeightRatio,
+              height - insets.top - Spacing.three,
+            ),
             boxShadow: [{ ...Shadows.sheet, color: theme.shadow }],
             transform: [{ translateY: sheetTranslateY }],
           },
-        ]}>
+        ]}
+      >
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
           <ThemedText type="heading" accessibilityRole="header">
             Filters
@@ -178,14 +186,18 @@ export function FiltersScreen() {
             accessibilityLabel="Cancel"
             accessibilityHint="Closes filters without applying changes"
             hitSlop={Spacing.two}
-            style={styles.closeButton}>
+            style={styles.closeButton}
+          >
             <ThemedText type="smallBold" themeColor="primary">
               Cancel
             </ThemedText>
           </Pressable>
         </View>
 
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+        >
           <GroupFilters selected={draft.groupIds} onToggle={toggleGroup} />
 
           <FilterSection title="Size" hint="Based on average adult weight">
@@ -221,7 +233,21 @@ export function FiltersScreen() {
             ))}
           </FilterSection>
 
-          <TraitFilters minimums={draft.traitMinimums} onChange={setTraitMinimum} />
+          <FilterSection title="Sort">
+            {[true, false].map((option) => (
+              <Chip
+                key={String(option)}
+                label={option ? 'a-z' : 'z-a'}
+                selected={draft.sortInAsc === option}
+                onPress={() => toggleSort(option)}
+              />
+            ))}
+          </FilterSection>
+
+          <TraitFilters
+            minimums={draft.traitMinimums}
+            onChange={setTraitMinimum}
+          />
         </ScrollView>
 
         <View
@@ -232,11 +258,12 @@ export function FiltersScreen() {
               paddingBottom: insets.bottom + Spacing.two,
               backgroundColor: theme.background,
             },
-          ]}>
+          ]}
+        >
           <Button label="Reset" variant="secondary" onPress={reset} />
           <View style={styles.primaryAction}>
             <Button
-              label={`Show ${breedCount} ${pluralize(breedCount, 'breed', 'breeds')}`}
+              label={`Show ${breedCount} ${pluralize(breedCount, "breed", "breeds")}`}
               onPress={applyAndClose}
             />
           </View>
